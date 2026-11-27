@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from server.routers import router
+from server.routers.traces import router as traces_router
 
 
 # Load environment variables from .env.local if it exists
@@ -51,6 +52,7 @@ app.add_middleware(
 )
 
 app.include_router(router, prefix='/api', tags=['api'])
+app.include_router(traces_router)
 
 
 @app.get('/health')
@@ -60,10 +62,12 @@ async def health():
 
 
 # ============================================================================
-# SERVE STATIC FILES FROM CLIENT BUILD DIRECTORY (MUST BE LAST!)
+# SERVE STATIC FILES FROM BUILD DIRECTORY (MUST BE LAST!)
 # ============================================================================
 # This static file mount MUST be the last route registered!
 # It catches all unmatched requests and serves the React app.
 # Any routes added after this will be unreachable!
-if os.path.exists('client/build'):
+if os.path.exists('build'):
+  app.mount('/', StaticFiles(directory='build', html=True), name='static')
+elif os.path.exists('client/build'):
   app.mount('/', StaticFiles(directory='client/build', html=True), name='static')

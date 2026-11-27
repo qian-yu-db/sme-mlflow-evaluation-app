@@ -1,19 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Databricks FastAPI App" />
-    <link rel="apple-touch-icon" href="/logo192.png" />
-    <link rel="manifest" href="/manifest.json" />
-    <title>Databricks FastAPI App</title>
-    <script type="module" crossorigin src="/assets/index-8IY-dpLk.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CEsyMcIj.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SME MLflow Evaluation Dashboard</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { 
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        background-color: #f9fafb;
+        color: #1f2937;
+      }
+      .min-h-screen { min-height: 100vh; }
+      .bg-gray-50 { background-color: #f9fafb; }
+      .bg-white { background-color: white; }
+      .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+      .shadow { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
+      .border-b { border-bottom: 1px solid #e5e7eb; }
+      .border { border: 1px solid #d1d5db; }
+      .border-gray-200 { border-color: #e5e7eb; }
+      .border-gray-300 { border-color: #d1d5db; }
+      .rounded-md { border-radius: 6px; }
+      .rounded-lg { border-radius: 8px; }
+      .rounded-full { border-radius: 9999px; }
+      .px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+      .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+      .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+      .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+      .p-6 { padding: 1.5rem; }
+      .p-8 { padding: 2rem; }
+      .mb-2 { margin-bottom: 0.5rem; }
+      .mb-4 { margin-bottom: 1rem; }
+      .mb-6 { margin-bottom: 1.5rem; }
+      .mb-8 { margin-bottom: 2rem; }
+      .mt-1 { margin-top: 0.25rem; }
+      .mt-2 { margin-top: 0.5rem; }
+      .mt-4 { margin-top: 1rem; }
+      .ml-3 { margin-left: 0.75rem; }
+      .mx-auto { margin-left: auto; margin-right: auto; }
+      .max-w-7xl { max-width: 80rem; }
+      .w-full { width: 100%; }
+      .w-4 { width: 1rem; }
+      .h-5 { height: 1.25rem; }
+      .w-5 { width: 1.25rem; }
+      .h-12 { height: 3rem; }
+      .w-12 { width: 3rem; }
+      .flex { display: flex; }
+      .flex-1 { flex: 1 1 0%; }
+      .flex-shrink-0 { flex-shrink: 0; }
+      .items-center { align-items: center; }
+      .items-end { align-items: flex-end; }
+      .gap-2 { gap: 0.5rem; }
+      .gap-4 { gap: 1rem; }
+      .gap-6 { gap: 1.5rem; }
+      .block { display: block; }
+      .text-center { text-align: center; }
+      .text-left { text-align: left; }
+      .text-xs { font-size: 0.75rem; line-height: 1rem; }
+      .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+      .font-medium { font-weight: 500; }
+      .font-semibold { font-weight: 600; }
+      .font-bold { font-weight: 700; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .text-gray-500 { color: #6b7280; }
+      .text-gray-600 { color: #4b5563; }
+      .text-gray-700 { color: #374151; }
+      .text-gray-900 { color: #111827; }
+      .text-red-400 { color: #f87171; }
+      .text-red-700 { color: #b91c1c; }
+      .text-red-800 { color: #991b1b; }
+      .text-green-800 { color: #166534; }
+      .text-blue-600 { color: #2563eb; }
+      .text-white { color: white; }
+      .bg-red-50 { background-color: #fef2f2; }
+      .bg-red-100 { background-color: #fee2e2; }
+      .bg-red-200 { background-color: #fecaca; }
+      .bg-green-100 { background-color: #dcfce7; }
+      .bg-blue-600 { background-color: #2563eb; }
+      .bg-blue-700 { background-color: #1d4ed8; }
+      .bg-gray-50 { background-color: #f9fafb; }
+      .border-red-200 { border-color: #fecaca; }
+      .border-l-4 { border-left-width: 4px; }
+      .border-blue-500 { border-left-color: #3b82f6; }
+      .border-green-500 { border-left-color: #10b981; }
+      .border-purple-500 { border-left-color: #8b5cf6; }
+      .border-red-500 { border-left-color: #ef4444; }
+      .uppercase { text-transform: uppercase; }
+      .tracking-wide { letter-spacing: 0.025em; }
+      .tracking-wider { letter-spacing: 0.05em; }
+      .cursor-not-allowed { cursor: not-allowed; }
+      .opacity-50 { opacity: 0.5; }
+      .hover\\:bg-blue-700:hover { background-color: #1d4ed8; }
+      .hover\\:bg-gray-50:hover { background-color: #f9fafb; }
+      .focus\\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+      .focus\\:ring-2:focus { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); }
+      .focus\\:ring-blue-500:focus { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); }
+      .disabled\\:opacity-50:disabled { opacity: 0.5; }
+      .disabled\\:cursor-not-allowed:disabled { cursor: not-allowed; }
+      .overflow-x-auto { overflow-x: auto; }
+      .min-w-full { min-width: 100%; }
+      .divide-y { border-top-width: 1px; }
+      .divide-gray-200 > * + * { border-top: 1px solid #e5e7eb; }
+      .grid { display: grid; }
+      .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+      .loading-spinner { 
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @media (min-width: 768px) {
+        .md\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sm\\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      }
+      @media (min-width: 1024px) {
+        .lg\\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .lg\\:px-8 { padding-left: 2rem; padding-right: 2rem; }
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background-color: #2563eb;
+        color: white;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background-color: #1d4ed8;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      table { border-collapse: collapse; }
+      .status-badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .status-success {
+        background-color: #dcfce7;
+        color: #166534;
+      }
+      .status-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+      }
+    </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <div class="min-h-screen bg-gray-50">
+        <!-- Header -->
+        <div class="bg-white shadow-sm border-b">
+          <div class="max-w-7xl mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold text-gray-900">SME MLflow Evaluation Dashboard</h1>
+            <p class="mt-2 text-gray-600">Analyze MLflow experiment traces and performance metrics</p>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto px-4 py-8">
+          <!-- Experiment Input Section -->
+          <div class="mb-8">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <div class="mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Experiment Configuration</h2>
+                <p class="text-sm text-gray-600 mt-1">Enter MLflow experiment ID to load traces and metrics</p>
+              </div>
+              <div class="flex gap-4 items-end">
+                <div class="flex-1">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Experiment ID</label>
+                  <input 
+                    type="text" 
+                    id="experimentId"
+                    value="3032f1db34d7448ea7f4d6af23eabe00"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter experiment ID"
+                  >
+                </div>
+                <button 
+                  id="downloadBtn"
+                  onclick="downloadTraces()"
+                  class="btn btn-primary"
+                >
+                  <span id="btnText">Download Traces</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Error State -->
+          <div id="errorState" class="mb-8 bg-red-50 border border-red-200 rounded-md p-4" style="display: none;">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <span class="text-red-400">⚠️</span>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-medium text-red-800">Error Loading Traces</h3>
+                <p id="errorMessage" class="mt-1 text-sm text-red-700"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance Cards -->
+          <div id="performanceCards" class="mb-8" style="display: none;">
+            <div class="grid grid-cols-1 gap-6">
+              <div id="card1" class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-500">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Total Traces</h3>
+                <p class="mt-2 text-3xl font-bold text-gray-900" id="totalTraces">-</p>
+              </div>
+              <div id="card2" class="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Avg Response Time</h3>
+                <p class="mt-2 text-3xl font-bold text-gray-900" id="avgResponseTime">-</p>
+              </div>
+              <div id="card3" class="bg-white p-6 rounded-lg shadow border-l-4 border-purple-500">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Success Rate</h3>
+                <p class="mt-2 text-3xl font-bold text-gray-900" id="successRate">-</p>
+              </div>
+              <div id="card4" class="bg-white p-6 rounded-lg shadow border-l-4 border-red-500">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Error Rate</h3>
+                <p class="mt-2 text-3xl font-bold text-gray-900" id="errorRate">-</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Traces Table -->
+          <div id="tracesSection" class="bg-white shadow rounded-lg" style="display: none;">
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h2 class="text-lg font-medium text-gray-900">Traces Overview</h2>
+              <p class="mt-1 text-sm text-gray-500">Showing latest 10 traces</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trace ID</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Response Time</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Request Count</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created At</th>
+                  </tr>
+                </thead>
+                <tbody id="tracesTable" class="bg-white divide-y divide-gray-200">
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="text-center py-12">
+            <div class="mx-auto h-12 w-12 text-gray-400" style="font-size: 3rem;">📊</div>
+            <h3 class="mt-4 text-sm font-medium text-gray-900">No traces loaded</h3>
+            <p class="mt-1 text-sm text-gray-500">Enter an experiment ID and click "Download Traces" to get started.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let isLoading = false;
+      
+      async function downloadTraces() {
+        if (isLoading) return;
+        
+        const experimentId = document.getElementById('experimentId').value.trim();
+        if (!experimentId) {
+          showError('Please enter an experiment ID');
+          return;
+        }
+
+        setLoading(true);
+        hideError();
+        hideResults();
+
+        try {
+          const response = await fetch(`/api/traces/${experimentId}`);
+          if (!response.ok) {
+            throw new Error(`Failed to fetch traces: ${response.status}`);
+          }
+          
+          const data = await response.json();
+          displayResults(data);
+        } catch (error) {
+          console.error('Error fetching traces:', error);
+          showError(error.message || 'An unexpected error occurred');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function setLoading(loading) {
+        isLoading = loading;
+        const btn = document.getElementById('downloadBtn');
+        const btnText = document.getElementById('btnText');
+        
+        if (loading) {
+          btn.disabled = true;
+          btnText.innerHTML = '<span class="loading-spinner"></span> Loading...';
+        } else {
+          btn.disabled = false;
+          btnText.textContent = 'Download Traces';
+        }
+      }
+
+      function showError(message) {
+        document.getElementById('errorMessage').textContent = message;
+        document.getElementById('errorState').style.display = 'block';
+      }
+
+      function hideError() {
+        document.getElementById('errorState').style.display = 'none';
+      }
+
+      function hideResults() {
+        document.getElementById('performanceCards').style.display = 'none';
+        document.getElementById('tracesSection').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
+      }
+
+      function displayResults(data) {
+        document.getElementById('emptyState').style.display = 'none';
+        
+        // Show performance cards
+        if (data.summary) {
+          document.getElementById('totalTraces').textContent = data.summary.total_traces || 0;
+          document.getElementById('avgResponseTime').textContent = data.summary.avg_response_time_ms ? `${data.summary.avg_response_time_ms}ms` : '-';
+          document.getElementById('successRate').textContent = data.summary.success_rate ? `${data.summary.success_rate}%` : '-';
+          document.getElementById('errorRate').textContent = data.summary.error_rate ? `${data.summary.error_rate}%` : '-';
+          document.getElementById('performanceCards').style.display = 'block';
+        }
+
+        // Show traces table
+        if (data.traces && data.traces.length > 0) {
+          const tbody = document.getElementById('tracesTable');
+          tbody.innerHTML = '';
+          
+          data.traces.slice(0, 10).forEach(trace => {
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-gray-50';
+            
+            const statusClass = trace.status === 'SUCCESS' ? 'status-success' : 'status-error';
+            const date = new Date(trace.timestamp).toLocaleDateString();
+            
+            row.innerHTML = `
+              <td class="px-6 py-4 text-sm font-mono text-gray-900">${trace.trace_id.substring(0, 8)}...</td>
+              <td class="px-6 py-4">
+                <span class="status-badge ${statusClass}">${trace.status}</span>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-900">${trace.response_time_ms}ms</td>
+              <td class="px-6 py-4 text-sm text-gray-900">${trace.request_count}</td>
+              <td class="px-6 py-4 text-sm text-gray-500">${date}</td>
+            `;
+            
+            tbody.appendChild(row);
+          });
+          
+          document.getElementById('tracesSection').style.display = 'block';
+        }
+      }
+
+      // Add responsive grid classes for cards
+      document.addEventListener('DOMContentLoaded', function() {
+        const cardsContainer = document.querySelector('#performanceCards .grid');
+        if (cardsContainer) {
+          cardsContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6';
+        }
+      });
+    </script>
   </body>
 </html>

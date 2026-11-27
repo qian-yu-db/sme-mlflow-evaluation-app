@@ -295,3 +295,11 @@ mlartifacts/
 
 # Generated client
 client/src/client/
+*.backup
+*.tmp
+/package.json
+/package-lock.json
+take_screenshot.py
+*screenshot*.png
+dashboard_test_results.md
+CLAUDE.md
